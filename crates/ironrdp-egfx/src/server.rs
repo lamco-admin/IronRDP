@@ -992,7 +992,19 @@ pub struct CodecCapabilities {
     ///
     /// [MS-RDPEGFX]: https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-rdpegfx/da5c75f9-cd99-450c-98c4-014a496942b0
     pub small_cache: bool,
-    /// Thin client mode
+    /// The client's capability set has a thin client flag
+    ///
+    /// That is `THINCLIENT` in versions 8 and 8.1 ([2.2.3.1], [2.2.3.2]) and `AVC_THINCLIENT` in 10.3 and later
+    /// ([2.2.3.6]).
+    /// Versions 10, 10.1 and 10.2 have no such flag, so this is false for them.
+    /// The confirm carries the client's flag whether or not the server's own set has it, so this reports what the
+    /// client sent.
+    /// The one exception is AVC_THINCLIENT beside AVC_DISABLED, which [2.2.3.6] says MUST NOT happen, and the confirm
+    /// then drops AVC_THINCLIENT.
+    ///
+    /// [2.2.3.1]: https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-rdpegfx/027dd8eb-a066-42e8-ad65-2e0314c4dce5
+    /// [2.2.3.2]: https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-rdpegfx/487e57cc-cd16-44c4-add8-60b84bf6d9e4
+    /// [2.2.3.6]: https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-rdpegfx/fef125c5-60be-43af-8ad1-2158761f4b32
     pub thin_client: bool,
     /// RemoteFX Progressive is available
     ///

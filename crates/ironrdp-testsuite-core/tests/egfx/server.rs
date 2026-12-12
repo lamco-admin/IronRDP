@@ -402,7 +402,8 @@ fn a_matched_confirm_takes_no_constraint_from_the_server() {
     assert_eq!(confirm_on_the_wire(Box::new(handler), advertised.clone()), advertised);
 }
 
-// oracle: spec MS-RDPEGFX §3.3.1.4 (SMALL_CACHE in the confirm caps the cache at 16 MB, which has at most 4,096 slots)
+// oracle: spec MS-RDPEGFX §3.3.1.4 (SMALL_CACHE in the confirm caps the cache at 16 MB, with "4,096 in the case of a 16 MB cache" as the maximum number of slots, and a bitmap is "stored in a variable-length slot (identified by a one-based slot index)", so slot 4,096 is the last one and 4,097 is past it)
+// oracle: spec MS-RDPEGFX §2.2.2.6 (the cacheSlot field of RDPGFX_SURFACE_TO_CACHE_PDU "is constrained as specified in section 3.3.1.4")
 #[test]
 fn a_server_set_without_small_cache_still_fills_only_the_small_cache_the_client_asked_for() {
     let handler = PreferredCapsHandler(vec![CapabilitySet::V10_7 {
@@ -426,6 +427,7 @@ fn a_server_set_without_small_cache_still_fills_only_the_small_cache_the_client_
 
 // oracle: spec MS-RDPEGFX §2.2.2.19 (the confirm carries the set the server selected from the client's advertisement)
 // oracle: spec MS-RDPEGFX §1.7 (only the flags of the selected set that the confirm sends apply, so each constraint the client sent has to be there)
+// oracle: reference FreeRDP/FreeRDP@2d83e7295878:channels/rdpgfx/client/rdpgfx_main.c (aborts when its small-cache or thin-client setting is on and the confirm has neither SMALL_CACHE nor AVC_THINCLIENT, so a confirm that drops the only one the client sent breaks it)
 // oracle: spec MS-RDPEGFX §2.2.3.10 (SMALL_CACHE, AVC_DISABLED and SCALEDMAP_DISABLE only rule out what the server may send)
 // oracle: spec MS-RDPEGFX §2.2.3.6 (AVC_THINCLIENT is a client preference, and a client MUST NOT set it beside AVC_DISABLED)
 // The generated clients keep to that MUST NOT, since the spec doesn't decide the confirm for one that breaks it.
