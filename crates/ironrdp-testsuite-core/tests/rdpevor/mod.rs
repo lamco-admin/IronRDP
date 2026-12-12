@@ -147,6 +147,9 @@ fn media_foundation_decodes_each_of_many_key_frames_on_one_stream() {
     use ironrdp_egfx_native::{MediaFoundationH264Decoder, YuvMatrix};
 
     // One late picture is rare, so a regression is caught by repeating the decode, not by a single one.
+    // The race is inside the Windows transform, so no input makes it happen on demand, and this test is a stress guard.
+    // On the unfixed code it failed in 10 of 300 runs made three at a time, and with the fix in none of them.
+    // Run on its own it can pass on the unfixed code, so it needs many runs under load to show a regression.
     const KEY_FRAMES: u32 = 200;
 
     let mut decoder = MediaFoundationH264Decoder::new(YuvMatrix::Bt601Limited).unwrap();

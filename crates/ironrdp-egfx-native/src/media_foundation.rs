@@ -34,10 +34,16 @@ const START_TIMEOUT: Duration = Duration::from_secs(10);
 ///
 /// The transform can report that before it has finished the picture of the sample it was just given, and the picture
 /// then arrives a few milliseconds later.
-/// This stays well under [`DECODE_TIMEOUT`], so waiting for a slow picture doesn't make the caller abandon the decoder.
+/// A sample that never turns into a picture holds the worker for the whole wait before its decode fails.
+/// Commands wait behind it, since the worker handles them one at a time, and the caller gets its error that much later.
+/// That cost is accepted, because the frame is lost either way.
+/// The wait stays well under [`DECODE_TIMEOUT`], so waiting for a slow picture doesn't make the caller abandon the
+/// decoder.
 const PICTURE_WAIT: Duration = Duration::from_millis(100);
 /// Pause between two asks for a picture that isn't there yet.
 const PICTURE_POLL: Duration = Duration::from_millis(1);
+// INVARIANT: PICTURE_WAIT < DECODE_TIMEOUT, so the wait alone can't make the caller give up on the decoder.
+const _: () = assert!(PICTURE_WAIT.as_nanos() < DECODE_TIMEOUT.as_nanos());
 /// Spacing of the synthetic sample times, in 100-ns units (30 frames per second).
 const SAMPLE_DURATION: i64 = 333_333;
 
