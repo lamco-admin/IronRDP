@@ -997,8 +997,9 @@ fn client_builds_no_qoe_acknowledgment_for_a_version_that_forbids_it(#[case] cap
 #[case::v10_5(CapabilitySet::V10_5 { flags: CapabilitiesV104Flags::empty() })]
 #[case::v10_6(CapabilitySet::V10_6 { flags: CapabilitiesV104Flags::empty() })]
 #[case::v10_7(v10_7())]
-// oracle: reference FreeRDP/FreeRDP@65bcca1913a2:channels/rdpgfx/client/rdpgfx_main.c (RDPGFX_CAPVERSION_106_ERR is
-// among the versions after which it sends the QoE acknowledgment when GfxSendQoeAck is set)
+// oracle: reference FreeRDP/FreeRDP@65bcca1913a28cbdd7eb913599f692bd2b707991:channels/rdpgfx/client/rdpgfx_main.c
+// (tag 3.33.1), lines 1451 to 1483: `case RDPGFX_CAPVERSION_106_ERR:` at line 1462 is one of the labels of the
+// `switch (gfx->ConnectionCaps.version)` whose body sends the QoE acknowledgment when GfxSendQoeAck is set
 #[case::v10_6_err(CapabilitySet::V10_6Err { flags: CapabilitiesV104Flags::empty() })]
 fn client_builds_the_qoe_acknowledgment_for_a_version_that_allows_it(#[case] caps: CapabilitySet) {
     let mut client = client_with_confirmed(&caps);

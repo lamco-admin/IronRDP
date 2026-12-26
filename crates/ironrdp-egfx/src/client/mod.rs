@@ -1004,6 +1004,8 @@ impl GraphicsPipelineClient {
     /// - `frame_id` is not the most recently completed frame, the only one 3.3.5.21 allows the message to name.
     ///   When several frames complete in one call of `process` or `poll_decoded`, only the last can be reported.
     /// - The frame's QoE acknowledgment was already built.
+    /// - A graphics reset arrived, or [`Self::request_protocol_reset`] was called, after the frame completed.
+    ///   Both clear the client's frame tracking, so that frame can no longer be reported.
     /// - The server confirmed a version other than 10 and 10.2 to 10.7, after which [MS-RDPEGFX 2.2.2.21]
     ///   "RDPGFX_QOE_FRAME_ACKNOWLEDGE_PDU" forbids the message.
     ///
